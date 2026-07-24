@@ -86,10 +86,6 @@
       <div id="tagStats"></div>
     </div>
     <div class="panel">
-      <h2>This Week's Burndown <span class="sub">— remaining across Today &amp; This Week, through Friday</span></h2>
-      <div class="chart" id="burndown"></div>
-    </div>
-    <div class="panel">
       <h2>Activity <span class="sub">— completed subtasks &amp; focus sessions per day</span></h2>
       <div class="heatmap-scroll"><div class="heatmap" id="heatmap"></div></div>
       <div class="legend">Less
@@ -97,10 +93,8 @@
         More</div>
       <div class="hm-summary" id="hmSummary"></div>
     </div>
-    <div class="panel">
-      <h2>Completed <span class="sub">— finished tasks, most recent first · click the date to correct it</span></h2>
-      <div id="completedList"></div>
-    </div>
+    <!-- one section per week (ending Friday): burndown on top, completed tasks beneath -->
+    <div id="weeks"></div>
     <div class="databar">
       <span class="sync" id="sync">Saved in this browser.</span>
       <span class="databar-btns">

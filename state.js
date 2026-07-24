@@ -28,9 +28,21 @@ function normalize() {
   if (!state.sessions) state.sessions = { date: todayKey(), count: 0 };
   if (!Array.isArray(state.events)) state.events = [];
   delete state.activeTaskId;
+  // new: creation dates feed the burndown narrative. Backfill older tasks from their
+  // task_created event; anything predating the event log stays null and the burndown
+  // treats it as created before the week started.
+  const createdEv = {};
+  state.events.forEach(ev => { if (ev.type === 'task_created' && ev.taskId && !createdEv[ev.taskId]) createdEv[ev.taskId] = ev.at; });
   state.tasks.forEach(t => {
     if (!Array.isArray(t.subtasks)) t.subtasks = [];
-    t.subtasks.forEach(s => { if (typeof s.pomos !== 'number') s.pomos = 0; if (typeof s.fast !== 'boolean') s.fast = false; });
+    if (!t.createdAt) t.createdAt = createdEv[t.id] || null;
+    t.subtasks.forEach(s => {
+      if (typeof s.pomos !== 'number') s.pomos = 0;
+      if (typeof s.fast !== 'boolean') s.fast = false;
+      // subtasks are the burndown's unit of work, so they carry their own creation
+      // date; existing ones inherit the task's as the best available guess
+      if (!('createdAt' in s)) s.createdAt = t.createdAt;
+    });
     if (!('actualPomos' in t)) t.actualPomos = null;
     // new: scheduling bucket. Existing tasks default to Today so nothing vanishes on upgrade.
     if (!t.bucket || !BUCKETS.some(b => b.key === t.bucket)) t.bucket = 'today';

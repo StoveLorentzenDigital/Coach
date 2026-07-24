@@ -108,7 +108,6 @@
   .pip.fast { background: var(--pace-fast); }
   .pip.on { background: var(--pace-on); }
   .pip.over { background: var(--pace-late); }
-  .pips-empty { font-style: italic; }
   .over { color: var(--over); font-weight: 600; }
   .task-actions { display: flex; gap: 6px; flex: none; }
   .task-actions button { padding: 5px 10px; font-size: 12px; }
@@ -245,6 +244,14 @@
   .chart-caption { font-size: 12px; color: var(--muted); margin-top: 8px; }
   .chart-caption b { color: var(--ink); }
   .axis-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* weekly sections — per-week burndown with a collapsible completed-task list */
+  #weeks .panel { margin-top: 18px; } /* the wrapper breaks the .panel + .panel chain */
+  .week-completed { margin-top: 12px; }
+  .week-toggle { border: none; background: none; border-radius: 0; padding: 4px 0; font-size: 13px; color: var(--muted); }
+  .week-toggle:hover { color: var(--accent); }
+  .week-toggle b { color: var(--ink); }
+  .week-tasks { margin-top: 8px; }
 
   .heatmap-scroll { overflow-x: auto; padding-bottom: 6px; }
   .heatmap { display: inline-flex; gap: 3px; }

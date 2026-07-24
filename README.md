@@ -51,12 +51,13 @@ Three tabs: **Tasks / Pomodoro**, **Planning**, **Analysis**.
 - **Estimation calibration** — a stacked bar of finished subtasks by pace (faster / on /
   over), with a read on whether you tend to run over or sandbag.
 - **Tags & pace** — which tags trend fast or slow across their finished subtasks.
-- **This Week's Burndown** — subtasks remaining across Today & This Week through Friday,
-  with an even-pace guide line (inline SVG).
 - **Activity heatmap** — GitHub-style contribution squares counting completed subtasks +
   focus sessions per day, with active-days / best-day / streak.
-- **Completed** — finished tasks with an editable completion date, a one-line pace summary
-  (each pomodoro ≈ 30 min, ⚡ fast ≈ 15 min), and an expandable per-subtask breakdown.
+- **Weekly sections** — one panel per week ending Friday, active week on top then
+  descending. Each shows that week's **burndown** (subtasks remaining, with an even-pace
+  guide line; work created mid-week bends the line upward) and, collapsed beneath it,
+  the week's **completed tasks** with an editable completion date, a one-line pace
+  summary (each pomodoro ≈ 30 min, ⚡ fast ≈ 15 min), and a per-subtask breakdown.
 
 ## Data
 

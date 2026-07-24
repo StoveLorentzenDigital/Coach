@@ -1,7 +1,7 @@
 import { state, save, logEvent, esc, nowISO, uid, estimateOf, totalPomos, trackedPomos, paceSummary } from './state.js';
 import { activeTab } from './nav.js';
 import { renderPlanning } from './planning.js';
-import { renderAnalysis, renderTagStats, setCompletedDate, renderCompleted, dateInputVal } from './analysis.js';
+import { renderAnalysis, renderTagStats, setCompletedDate, renderWeeks, dateInputVal } from './analysis.js';
 
 // ================= TASKS =================
 const taskList = document.getElementById('taskList');
@@ -71,7 +71,7 @@ function moveSub(taskId, fromId, targetId, before) {
 // progress bar of pips — one per subtask, colored by completion speed:
 // gold ⚡ faster · green on estimate · red 🐌 over · neutral = not done yet
 function pipsHtml(t) {
-  if (!t.subtasks.length) return '<span class="pips-empty">no subtasks yet</span>';
+  if (!t.subtasks.length) return '';
   const pips = t.subtasks.map(s => {
     let cls = 'pip';
     if (s.done) cls += s.fast ? ' fast' : (Math.max(1, s.pomos) > 1 ? ' over' : ' on');
@@ -203,7 +203,7 @@ function taskEl(t) {
     // destroy this input and kick focus out mid-edit (the per-keystroke bug). Re-sort
     // into date order only on blur, once editing is finished. Typing + calendar both work.
     cdate.onchange = (e) => setCompletedDate(t, e.target.value);
-    cdate.onblur = () => renderCompleted();
+    cdate.onblur = () => renderWeeks(); // re-group into the right week once editing is done
     return el;
   }
 
@@ -311,7 +311,7 @@ function taskEl(t) {
   const subInput = addSub.querySelector('input');
   const doAddSub = () => {
     const v = subInput.value.trim(); if (!v) return;
-    t.subtasks.push({ id: uid('s'), title: v, done: false, doneAt: null, pomos: 0, fast: false });
+    t.subtasks.push({ id: uid('s'), title: v, done: false, doneAt: null, pomos: 0, fast: false, createdAt: nowISO() });
     subInput.value = ''; save(); render();
   };
   addSub.querySelector('button').onclick = doAddSub;
