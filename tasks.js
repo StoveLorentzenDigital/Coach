@@ -71,7 +71,7 @@ function moveSub(taskId, fromId, targetId, before) {
 // progress bar of pips — one per subtask, colored by completion speed:
 // gold ⚡ faster · green on estimate · red 🐌 over · neutral = not done yet
 function pipsHtml(t) {
-  if (!t.subtasks.length) return '<span class="pips-empty">no subtasks yet</span>';
+  if (!t.subtasks.length) return '';
   const pips = t.subtasks.map(s => {
     let cls = 'pip';
     if (s.done) cls += s.fast ? ' fast' : (Math.max(1, s.pomos) > 1 ? ' over' : ' on');

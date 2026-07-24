@@ -108,7 +108,6 @@
   .pip.fast { background: var(--pace-fast); }
   .pip.on { background: var(--pace-on); }
   .pip.over { background: var(--pace-late); }
-  .pips-empty { font-style: italic; }
   .over { color: var(--over); font-weight: 600; }
   .task-actions { display: flex; gap: 6px; flex: none; }
   .task-actions button { padding: 5px 10px; font-size: 12px; }
