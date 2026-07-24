@@ -1,7 +1,7 @@
 # Coach
 
 A personal task + pomodoro tool, delivered as an installable web app (PWA) that
-stores its data privately on-device. It's a single self-contained `index.html`,
+stores its data privately on-device. Plain HTML/CSS/JS — ES modules, no build step —
 served locally by a tiny Node host.
 
 ## Run it
