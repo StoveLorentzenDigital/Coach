@@ -1,4 +1,4 @@
-import { state, save, logEvent, esc, uid, estimateOf, BUCKETS } from './state.js';
+import { state, save, logEvent, esc, uid, nowISO, estimateOf, BUCKETS } from './state.js';
 import { render, pipsHtml, startEdit, paintCurrent, createTask, wireTags } from './tasks.js';
 
 // ================= PLANNING BOARD =================
@@ -123,7 +123,7 @@ function fillPlanSubs(box, t) {
   const inp = add.querySelector('input');
   const go = () => {
     const v = inp.value.trim(); if (!v) return;
-    t.subtasks.push({ id: uid('s'), title: v, done: false, doneAt: null, pomos: 0, fast: false });
+    t.subtasks.push({ id: uid('s'), title: v, done: false, doneAt: null, pomos: 0, fast: false, createdAt: nowISO() });
     inp.value = ''; save(); render();
   };
   add.querySelector('button').onclick = go;

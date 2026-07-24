@@ -311,7 +311,7 @@ function taskEl(t) {
   const subInput = addSub.querySelector('input');
   const doAddSub = () => {
     const v = subInput.value.trim(); if (!v) return;
-    t.subtasks.push({ id: uid('s'), title: v, done: false, doneAt: null, pomos: 0, fast: false });
+    t.subtasks.push({ id: uid('s'), title: v, done: false, doneAt: null, pomos: 0, fast: false, createdAt: nowISO() });
     subInput.value = ''; save(); render();
   };
   addSub.querySelector('button').onclick = doAddSub;

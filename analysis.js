@@ -108,21 +108,22 @@ function renderBurndown() {
   endFriday.setDate(endFriday.getDate() + ((5 - endFriday.getDay() + 7) % 7));
   const start = new Date(endFriday); start.setDate(start.getDate() - 6);
 
-  // remaining open work scheduled for this week (Today + This Week buckets, not done)
-  let remainingOpen = 0;
-  state.tasks.forEach(t => {
-    if (t.completedAt || (t.bucket !== 'today' && t.bucket !== 'week')) return;
-    t.subtasks.forEach(s => { if (!s.done) remainingOpen++; });
-  });
-  // subtasks finished during this week's window (regardless of the task's current bucket)
-  const windowDone = [];
+  // in-scope subtasks: open work scheduled for this week (Today + This Week buckets)
+  // plus everything finished inside the window, each with its creation day so work
+  // added mid-week bends the line upward instead of being counted from day one.
+  // Creation before the window (or unknown, for pre-tracking data) clamps to the start.
+  const items = [];
   state.tasks.forEach(t => t.subtasks.forEach(s => {
-    if (!s.done || !s.doneAt) return;
-    const d = stripTime(new Date(s.doneAt));
-    if (d >= start && d <= endFriday) windowDone.push(d);
+    const doneDay = s.done && s.doneAt ? stripTime(new Date(s.doneAt)) : null;
+    const openScheduled = !s.done && !t.completedAt && (t.bucket === 'today' || t.bucket === 'week');
+    const doneThisWeek = doneDay && !isNaN(doneDay) && doneDay >= start && doneDay <= endFriday;
+    if (!openScheduled && !doneThisWeek) return;
+    let created = s.createdAt ? stripTime(new Date(s.createdAt)) : null;
+    if (!created || isNaN(created) || created < start) created = start;
+    items.push({ created, doneDay: doneThisWeek ? doneDay : null });
   }));
 
-  const scope = remainingOpen + windowDone.length;
+  const scope = items.length;
   if (scope === 0) {
     host.innerHTML = '<div class="empty">Nothing scheduled for this week yet. Put tasks in Today or This Week (Planning), or finish some — this week\'s burndown draws here.</div>';
     return;
@@ -131,10 +132,11 @@ function renderBurndown() {
   const days = [];
   for (let d = new Date(start); d <= endFriday; d.setDate(d.getDate() + 1)) days.push(new Date(d));
 
-  // remaining line: burn down through completions up to today, then hold flat to Friday
+  // remaining line: rise as work is created, burn down through completions up to
+  // today, then hold flat to Friday
   const remaining = days.map(day => {
     const upto = day < today ? day : today; // no crediting future days
-    return scope - windowDone.filter(dd => dd <= upto).length;
+    return items.filter(it => it.created <= upto && !(it.doneDay && it.doneDay <= upto)).length;
   });
 
   const W = 600, H = 160, pad = 18;
@@ -144,7 +146,7 @@ function renderBurndown() {
   const area = xs(0) + ',' + ys(0) + ' ' + line + ' ' + xs(days.length - 1) + ',' + ys(0);
   const ideal = days.map((d, i) => xs(i) + ',' + ys(scope * (1 - i / (days.length - 1)))).join(' ');
   const todayIdx = days.findIndex(d => +d === +today);
-  const remNow = remainingOpen, dun = windowDone.length;
+  const dun = items.filter(it => it.doneDay).length, remNow = scope - dun;
 
   const fmt = (d) => d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
   host.innerHTML = `
