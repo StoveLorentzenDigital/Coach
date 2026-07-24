@@ -1,10 +1,6 @@
 # Exported task data (personal, runtime — not app source)
 coach-data.json
 
-# Local tooling / machine-specific
-.claude/
-Coach.lnk
-
 # OS cruft
 Thumbs.db
 Desktop.ini
