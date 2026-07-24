@@ -20,9 +20,8 @@ function setCompletedDate(t, value) {
 function renderAnalysis() {
   renderCalibration();
   renderTagStats();
-  renderBurndown();
   renderHeatmap();
-  renderCompleted();
+  renderWeeks();
 }
 
 // Per-tag pace: for every completed subtask under a task carrying a tag, score it
@@ -61,13 +60,57 @@ function renderTagStats() {
   }).join('');
 }
 
-function renderCompleted() {
-  const host = document.getElementById('completedList');
+// ---- weekly sections: one panel per week ending Friday — that week's burndown on
+// top, its completed tasks (collapsed by default) beneath. Active week first, then
+// past weeks descending by date.
+const weekExpanded = new Set(); // +friday keys whose completed list is open
+
+function fridayOf(d) { const f = stripTime(d); f.setDate(f.getDate() + ((5 - f.getDay() + 7) % 7)); return f; }
+
+function renderWeeks() {
+  const host = document.getElementById('weeks');
   host.innerHTML = '';
-  const done = state.tasks.filter(t => t.completedAt)
-    .sort((a, b) => new Date(b.completedAt) - new Date(a.completedAt));
-  if (!done.length) { host.innerHTML = '<div class="empty">No completed tasks yet. Finished tasks land here with the date they were done.</div>'; return; }
-  done.forEach(t => host.appendChild(taskEl(t)));
+  const currentFriday = fridayOf(new Date());
+  const byWeek = new Map([[+currentFriday, []]]); // the active week always shows
+  state.tasks.filter(t => t.completedAt).forEach(t => {
+    const f = fridayOf(new Date(t.completedAt));
+    if (isNaN(f)) return;
+    if (!byWeek.has(+f)) byWeek.set(+f, []);
+    byWeek.get(+f).push(t);
+  });
+  [...byWeek.keys()].sort((a, b) => b - a)
+    .forEach(k => host.appendChild(weekSection(new Date(k), byWeek.get(k), k === +currentFriday)));
+}
+
+function weekSection(friday, doneTasks, isCurrent) {
+  const start = new Date(friday); start.setDate(start.getDate() - 6);
+  const fmt = (d) => d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  const el = document.createElement('div');
+  el.className = 'panel';
+  const n = doneTasks.length;
+  el.innerHTML = `
+    <h2>${isCurrent ? 'This Week' : 'Week ending ' + fmt(friday)} <span class="sub">${isCurrent ? '— through ' + fmt(friday) : '— ' + fmt(start) + ' to ' + fmt(friday)}</span></h2>
+    <div class="chart"></div>
+    <div class="week-completed">
+      ${n
+        ? `<button class="week-toggle">▸ <b>${n}</b> completed task${n === 1 ? '' : 's'} · click the date on a card to correct it</button><div class="week-tasks" style="display:none"></div>`
+        : '<div class="empty">No completed tasks this week yet.</div>'}
+    </div>`;
+  renderBurndownInto(el.querySelector('.chart'), start, friday, isCurrent);
+  if (n) {
+    doneTasks.sort((a, b) => new Date(b.completedAt) - new Date(a.completedAt));
+    const toggle = el.querySelector('.week-toggle');
+    const box = el.querySelector('.week-tasks');
+    const sync = () => {
+      const open = weekExpanded.has(+friday);
+      toggle.innerHTML = (open ? '▾' : '▸') + ` <b>${n}</b> completed task${n === 1 ? '' : 's'}` + (open ? ' · click the date on a card to correct it' : '');
+      box.style.display = open ? 'block' : 'none';
+      if (open && !box.childElementCount) doneTasks.forEach(t => box.appendChild(taskEl(t)));
+    };
+    sync();
+    toggle.onclick = () => { weekExpanded.has(+friday) ? weekExpanded.delete(+friday) : weekExpanded.add(+friday); sync(); };
+  }
+  return el;
 }
 
 function renderCalibration() {
@@ -100,22 +143,19 @@ function renderCalibration() {
   note.innerHTML = `<b>${done}</b> finished subtask${done>1?'s':''}. ${msg}`;
 }
 
-function renderBurndown() {
-  const host = document.getElementById('burndown');
+// draw one week's burndown (Sat → Fri window) into `host`. For the active week the
+// scope also includes open work scheduled in the Today/This Week buckets; past weeks
+// chart only the work that was finished inside their window.
+function renderBurndownInto(host, start, endFriday, isCurrent) {
   const today = stripTime(new Date());
-  // this week's window = the 7 days ending on the upcoming Friday (Sat → Fri)
-  const endFriday = new Date(today);
-  endFriday.setDate(endFriday.getDate() + ((5 - endFriday.getDay() + 7) % 7));
-  const start = new Date(endFriday); start.setDate(start.getDate() - 6);
 
-  // in-scope subtasks: open work scheduled for this week (Today + This Week buckets)
-  // plus everything finished inside the window, each with its creation day so work
-  // added mid-week bends the line upward instead of being counted from day one.
-  // Creation before the window (or unknown, for pre-tracking data) clamps to the start.
+  // in-scope subtasks, each with its creation day so work added mid-week bends the
+  // line upward instead of being counted from day one. Creation before the window
+  // (or unknown, for pre-tracking data) clamps to the start.
   const items = [];
   state.tasks.forEach(t => t.subtasks.forEach(s => {
     const doneDay = s.done && s.doneAt ? stripTime(new Date(s.doneAt)) : null;
-    const openScheduled = !s.done && !t.completedAt && (t.bucket === 'today' || t.bucket === 'week');
+    const openScheduled = isCurrent && !s.done && !t.completedAt && (t.bucket === 'today' || t.bucket === 'week');
     const doneThisWeek = doneDay && !isNaN(doneDay) && doneDay >= start && doneDay <= endFriday;
     if (!openScheduled && !doneThisWeek) return;
     let created = s.createdAt ? stripTime(new Date(s.createdAt)) : null;
@@ -125,7 +165,9 @@ function renderBurndown() {
 
   const scope = items.length;
   if (scope === 0) {
-    host.innerHTML = '<div class="empty">Nothing scheduled for this week yet. Put tasks in Today or This Week (Planning), or finish some — this week\'s burndown draws here.</div>';
+    host.innerHTML = isCurrent
+      ? '<div class="empty">Nothing scheduled for this week yet. Put tasks in Today or This Week (Planning), or finish some — this week\'s burndown draws here.</div>'
+      : '<div class="empty">No finished subtasks were recorded this week.</div>';
     return;
   }
 
@@ -149,8 +191,11 @@ function renderBurndown() {
   const dun = items.filter(it => it.doneDay).length, remNow = scope - dun;
 
   const fmt = (d) => d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  const caption = isCurrent
+    ? `<b>${scope}</b> subtasks this week · <b>${dun}</b> done · <b>${remNow}</b> to go by Friday. Dashed line is an even pace to zero.`
+    : `<b>${dun}</b> subtask${dun === 1 ? '' : 's'} finished this week. Dashed line is an even pace to zero.`;
   host.innerHTML = `
-    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="This week's burndown">
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Weekly burndown">
       <line x1="${pad}" y1="${ys(0)}" x2="${W-pad}" y2="${ys(0)}" stroke="var(--line)" stroke-width="1"/>
       ${todayIdx > 0 && todayIdx < days.length - 1 ? `<line x1="${xs(todayIdx)}" y1="${pad}" x2="${xs(todayIdx)}" y2="${H-pad}" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 3"/>` : ''}
       <polyline points="${ideal}" fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 4" opacity="0.5" vector-effect="non-scaling-stroke"/>
@@ -158,7 +203,7 @@ function renderBurndown() {
       <polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/>
     </svg>
     <div class="axis-labels"><span>${fmt(days[0])}</span><span>${fmt(endFriday)}</span></div>
-    <div class="chart-caption"><b>${scope}</b> subtasks this week · <b>${dun}</b> done · <b>${remNow}</b> to go by Friday. Dashed line is an even pace to zero.</div>`;
+    <div class="chart-caption">${caption}</div>`;
 }
 
 function activityByDay() {
@@ -226,4 +271,4 @@ function renderHeatmap() {
 }
 
 
-export { renderAnalysis, renderTagStats, renderCompleted, setCompletedDate, dateInputVal };
+export { renderAnalysis, renderTagStats, renderWeeks, setCompletedDate, dateInputVal };

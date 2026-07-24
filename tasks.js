@@ -1,7 +1,7 @@
 import { state, save, logEvent, esc, nowISO, uid, estimateOf, totalPomos, trackedPomos, paceSummary } from './state.js';
 import { activeTab } from './nav.js';
 import { renderPlanning } from './planning.js';
-import { renderAnalysis, renderTagStats, setCompletedDate, renderCompleted, dateInputVal } from './analysis.js';
+import { renderAnalysis, renderTagStats, setCompletedDate, renderWeeks, dateInputVal } from './analysis.js';
 
 // ================= TASKS =================
 const taskList = document.getElementById('taskList');
@@ -203,7 +203,7 @@ function taskEl(t) {
     // destroy this input and kick focus out mid-edit (the per-keystroke bug). Re-sort
     // into date order only on blur, once editing is finished. Typing + calendar both work.
     cdate.onchange = (e) => setCompletedDate(t, e.target.value);
-    cdate.onblur = () => renderCompleted();
+    cdate.onblur = () => renderWeeks(); // re-group into the right week once editing is done
     return el;
   }
 
