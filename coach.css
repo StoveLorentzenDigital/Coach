@@ -218,15 +218,13 @@
   .phandle:hover { opacity: 1; color: var(--accent); }
   .phandle:active { cursor: grabbing; }
   .pcard-title { font-weight: 600; font-size: 14px; word-break: break-word; flex: 1; }
+  .pcard-top .pdel { border: none; background: none; color: var(--muted); cursor: pointer; font-size: 13px; line-height: 1; padding: 0 2px; flex: none; }
+  .pcard-top .pdel:hover { color: var(--pace-late); }
   .pcard-sum { font-size: 11px; color: var(--muted); margin: 5px 0 0 19px; }
-  .pcard-actions { display: flex; gap: 4px; margin: 8px 0 0 19px; align-items: center; }
-  .pcard-actions button { padding: 2px 8px; font-size: 12px; border-radius: 7px; }
-  .pcard-actions .pdel { margin-left: auto; border: none; background: none; color: var(--muted); }
-  .pcard-actions .pdel:hover { color: var(--over); }
   .pcard-subs { margin: 8px 0 0 19px; }
   .psub { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
-  .psub .check { width: 14px; height: 14px; margin-top: 0; }
-  .psub.done .sub-title { text-decoration: line-through; color: var(--muted); }
+  .psub .sub-del { opacity: .5; }
+  .psub:hover .sub-del { opacity: 1; }
 
   /* ===== Analysis ===== */
   .bars { display: flex; flex-direction: column; gap: 12px; margin: 14px 0 6px; }

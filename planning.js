@@ -1,5 +1,5 @@
 import { state, save, logEvent, esc, uid, estimateOf, BUCKETS } from './state.js';
-import { render, pipsHtml, startEdit, toggleSub, adjustPomos, paintCurrent, createTask, wireTags } from './tasks.js';
+import { render, pipsHtml, startEdit, paintCurrent, createTask, wireTags } from './tasks.js';
 
 // ================= PLANNING BOARD =================
 let planDragId = null;
@@ -56,11 +56,9 @@ function planCardEl(t, bucketKey) {
       <span class="phandle" draggable="true" title="Drag to reschedule">⠿</span>
       <button class="exp-arrow" data-exp title="Subtasks">${isOpen ? '▾' : '▸'}</button>
       <div class="pcard-title">${esc(t.title)}</div>
-    </div>
-    <div class="pcard-sum" style="display:${isOpen ? 'none' : ''}">${pipsHtml(t)}</div>
-    <div class="pcard-actions">
       <button class="pdel" data-del title="Delete task">✕</button>
     </div>
+    <div class="pcard-sum" style="display:${isOpen ? 'none' : ''}">${pipsHtml(t)}</div>
     <div class="pcard-subs" style="display:${isOpen ? 'block' : 'none'}"></div>
     <div class="tags"></div>`;
 
@@ -103,20 +101,12 @@ function planCardEl(t, bucketKey) {
 function fillPlanSubs(box, t) {
   box.innerHTML = '';
   t.subtasks.forEach(s => {
-    const n = Math.max(1, s.pomos);
-    const disp = s.fast ? '⚡' : (n > 1 ? '🐌×' + n : '🍅×1');
-    const pcls = s.fast ? 'fast' : (n > 1 ? 'over' : '');
+    // Planning just defines subtasks (each assumed one pomodoro); no pace/done UI here.
     const row = document.createElement('div');
-    row.className = 'psub' + (s.done ? ' done' : '');
+    row.className = 'psub';
     row.innerHTML = `
-      <span class="check sub-check ${s.done ? 'on' : ''}"></span>
       <span class="sub-title">${esc(s.title)}</span>
-      <span class="sub-pomos ${pcls}">
-        <button class="pstep" data-d="-1" title="Faster">−</button>${disp}<button class="pstep" data-d="1" title="Slower">+</button>
-      </span>
       <button class="sub-del" title="Remove">✕</button>`;
-    row.querySelector('.sub-check').onclick = () => toggleSub(t, s);
-    row.querySelectorAll('[data-d]').forEach(b => b.onclick = () => adjustPomos(t, s, +b.dataset.d));
     const st = row.querySelector('.sub-title');
     st.title = 'Double-click to rename';
     st.ondblclick = () => startEdit(st, (v) => { s.title = v; logEvent({ type: 'subtask_edited', taskId: t.id, subtaskId: s.id, subtaskTitle: v }); save(); });
