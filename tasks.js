@@ -427,7 +427,7 @@ function addTask(bucket, inputId) {
   inp.value = ''; createTask(bucket, v);
 }
 function createTask(bucket, title) {
-  const t = { id: uid('t'), title: title, subtasks: [], actualPomos: null, bucket: bucket, createdAt: nowISO(), completedAt: null };
+  const t = { id: uid('t'), title: title, subtasks: [], actualPomos: null, bucket: bucket, tags: [], createdAt: nowISO(), completedAt: null };
   state.tasks.push(t);
   logEvent({ type: 'task_created', taskId: t.id, taskTitle: t.title, bucket: bucket });
   save(); render();
