@@ -1,9 +1,11 @@
 // Coach service worker — offline app shell + install support.
 // Network-first so the app updates as soon as the host serves new files,
 // with a cache fallback so it still launches when the host is down.
-const CACHE = 'coach-v1';
+const CACHE = 'coach-v2';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
+  './coach.css', './main.js', './state.js', './nav.js', './tasks.js',
+  './planning.js', './analysis.js', './pomodoro.js', './persistence.js',
   './icon-192.png', './icon-512.png', './icon-512-maskable.png', './coach.ico',
 ];
 
